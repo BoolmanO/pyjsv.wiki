@@ -21,21 +21,25 @@ SimpleJson(_IJsonLikeObj)
 
 
 SimpleXml
+(pyjsv.classes.xml_json.py)
 - statics:
     - upload_from_str(str, text_kw: str, attrs_pref: str) -> Self
     - upload_from_dict(dict, text_kw: str, attrs_pref: str) -> Self
-    - upload_from_file(os.PathLike, , text_kw: str, attrs_pref: str) -> Self
+    - upload_from_file(os.PathLike, text_kw: str, attrs_pref: str) -> Self
 
 - methods:
     - get_xml() -> str // return xml
     - save_file(os.PathLike) -> None // saves the file of its extension to the given path
     - get_dict() -> dict
+  
+SimpleToml
+- implement _IJsonLikeObj with no changes + get_toml method, return str
 
-
+## General practice
 You can convert xml into dict
 ```python
 import requests
-from pyjsv import SimpleJson, SimpleXml
+from pyjsv import SimpleJson, SimpleXml, SimpleToml
 
 url = "https://iss.moex.com/iss/history/engines/stock/markets/index/securities.xml?date=2022.12.12"
 my_data = SimpleXml.upload_from_str(requests.get(url).text)
@@ -45,12 +49,72 @@ print(my_data.get_dict())
 And dict into xml
 ```python
 import requests
-from pyjsv import SimpleJson, SimpleXml
+from pyjsv import SimpleJson, SimpleXml, SimpleToml
 
 url = "https://iss.moex.com/iss/history/engines/stock/markets/index/securities.json?date=2022.12.12"
 my_data = SimpleXml.upload_from_dict(requests.get(url).json())
 print(my_data)
 ```
+Xml into toml
+```python
+import requests
+from pyjsv import SimpleJson, SimpleXml, SimpleToml
+
+url = "https://iss.moex.com/iss/history/engines/stock/markets/index/securities.xml?date=2022.12.12"
+my_data = SimpleXml.upload_from_str(requests.get(url).text)
+my_toml = SimpleToml.upload_from_dict(my_data.get_dict())
+print(my_toml.get_toml())
+```
+(This example shows that our library will cope with even the most difficult volumes)
+
+## Toml practice
+Let's imagine that we have a config.toml file, and we want to get a dictionary to work with it.
+```toml
+[authors]
+    [authors.boolmano]
+    name = "boolmano"
+    id = 5
+    jobs = []
+
+    [authors.boolmano2]
+    name = "clone of boolmano"
+    id = 6
+    jobs = []
+
+[metadata]
+    wiki_version = 1.0
+    url = "https://github.com/BoolmanO/pyjsv/wiki/"
+```
+
+Imagine we want to change wiki_version to 2.0
+```python
+from pyjsv import SimpleToml
+
+path_to_file = "dev.toml"
+st = SimpleToml.upload_from_file(path_to_file)
+my_toml_in_dict = st.get_dict()
+my_toml_in_dict["metadata"]["wiki_version"] = 2.0
+st = SimpleToml.upload_from_dict(my_toml_in_dict)
+st.save_file(path_to_file)
+```
+As a result, we get an updated dev.toml
+```toml
+[authors]
+    [authors.boolmano]
+    name = "boolmano"
+    id = 5
+    jobs = []
+
+    [authors.boolmano2]
+    name = "clone of boolmano"
+    id = 6
+    jobs = []
+
+[metadata]
+    wiki_version = 2.0
+    url = "https://github.com/BoolmanO/pyjsv/wiki/"
+```
+
 ## SimpleXml FAQ
 
 #### What is text_kw?
