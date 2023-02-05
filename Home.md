@@ -21,11 +21,11 @@ SimpleJson(_IJsonLikeObj)
 
 
 SimpleXml
-(pyjsv.classes.xml_json.py)
+(pyjsv.classes.jsv_xml.py)
 - statics:
-    - from_string(str, text_kw: str, attrs_pref: str) -> Self
-    - from_dict(dict, text_kw: str, attrs_pref: str) -> Self
-    - from_file(os.PathLike, text_kw: str, attrs_pref: str) -> Self
+    - from_string(str, text_key: str, attr_prefix: str) -> Self
+    - from_dict(dict, text_key: str, attr_prefix: str) -> Self
+    - from_file(os.PathLike, text_key: str, attr_prefix: str) -> Self
 
 - methods:
     - get_xml() -> str // return xml
@@ -33,6 +33,7 @@ SimpleXml
     - get_dict() -> dict
   
 SimpleToml
+(pyjsv.classes.jsv_toml.py)
 - implement _IJsonLikeObj with no changes + get_toml method, return str
 
 ## General practice
@@ -117,11 +118,11 @@ As a result, we get an updated dev.toml
 
 ## SimpleXml FAQ
 
-#### What is text_kw?
-A: text_kw defines the name of a dictionary key that stores data with the text of a specific tag
+#### What is text_key?
+A: text_key defines the name of a dictionary key that stores data with the text of a specific tag
 
-#### What is attrs_pref?
-A: attrs_pref is an attribute prefix, 
+#### What is attr_prefix?
+A: attr_prefix is an attribute prefix, 
    it is necessary in order to be able to distinguish between the attributes of the tag itself and its children
    
 #### How can i load a dict into xml format without errors?
@@ -146,7 +147,7 @@ A: Suppose you have the following dict:
 ```
     
 
-To serialize correctly and place for example the name field in the text value of the tag, you must specify text_kw
+To serialize correctly and place for example the name field in the text value of the tag, you must specify text_key
 and add a prefix to the expected attributes in the dictionary, by default @
     
 updated dict (let's assume it is in some_values ​​variable):
@@ -160,5 +161,5 @@ updated dict (let's assume it is in some_values ​​variable):
 ```
 python:
 ```python
-    sx = SimpleXml.from_dict(some_values, text_kw="name")
+    sx = SimpleXml.from_dict(some_values, text_key="name")
 ```
