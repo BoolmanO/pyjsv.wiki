@@ -68,7 +68,7 @@ print(my_toml.get_toml())
 (This example shows that our library will cope with even the most difficult volumes)
 
 ## Toml practice
-Let's imagine that we have a config.toml file, and we want to get a dictionary to work with it.
+Let's imagine that we have a dev.toml file, and we want to get a dictionary to work with it.
 ```toml
 [authors]
     [authors.boolmano]
